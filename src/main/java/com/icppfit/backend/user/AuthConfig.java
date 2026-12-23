@@ -25,6 +25,13 @@ public class AuthConfig implements WebMvcConfigurer {
             }
         }).addPathPatterns("/api/me", "/api/busy-times/**", "/api/participations/**", "/api/recommendations",
                 "/api/programs/matches", "/api/programs/{id:\\d+}");
-        // TODO: 관리자 로그인 화면이 생기면 /api/admin/** 에 ADMIN 권한 검사를 추가한다.
+
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+                req.setAttribute("userId", auth.authenticateAdmin(req.getHeader("Authorization")));
+                return true;
+            }
+        }).addPathPatterns("/api/admin/**");
     }
 }

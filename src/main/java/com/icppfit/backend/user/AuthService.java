@@ -53,6 +53,14 @@ public class AuthService {
                 .orElseThrow(ApiException::unauthorized);
     }
 
+    /** authenticate와 같지만 ADMIN이 아니면 403. */
+    public Long authenticateAdmin(String header) {
+        Long userId = authenticate(header);
+        User user = users.findById(userId).orElseThrow(ApiException::unauthorized);
+        if (user.getRole() != Role.ADMIN) throw ApiException.forbidden();
+        return userId;
+    }
+
     private static String sha256(String value) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
