@@ -49,6 +49,18 @@ public class Program {
         return this;
     }
 
+    /** 공지 수정. 회차와 대상은 통째로 바꾼다. sourceText가 null이면 원문은 그대로 둔다. */
+    public void copyFrom(Program o) {
+        title = o.title; organizer = o.organizer; place = o.place; score = o.score;
+        applyDeadline = o.applyDeadline; scheduleType = o.scheduleType; tags = o.tags;
+        officialAttendance = o.officialAttendance;
+        if (o.sourceText != null) sourceText = o.sourceText;
+        sessions.clear();
+        o.sessions.forEach(s -> session(s.getStartAt(), s.getEndAt()));
+        targets.clear();
+        o.targets.forEach(t -> target(t.getDepartment(), t.getGrade()));
+    }
+
     public Program officialAttendance(boolean officialAttendance) {
         this.officialAttendance = officialAttendance;
         return this;

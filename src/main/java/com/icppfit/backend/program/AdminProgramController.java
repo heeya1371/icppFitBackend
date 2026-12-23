@@ -1,8 +1,11 @@
 package com.icppfit.backend.program;
 
+import com.icppfit.backend.common.ApiException;
+import com.icppfit.backend.participation.ParticipationRepository;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +18,13 @@ public class AdminProgramController {
 
     private final NoticeExtractionService extraction;
     private final ProgramRepository repository;
+    private final ParticipationRepository participations;
 
-    public AdminProgramController(NoticeExtractionService extraction, ProgramRepository repository) {
+    public AdminProgramController(NoticeExtractionService extraction, ProgramRepository repository,
+                                  ParticipationRepository participations) {
         this.extraction = extraction;
         this.repository = repository;
+        this.participations = participations;
     }
 
     private static ResponseEntity<Map<String, String>> error(int status, String code, String message) {
@@ -40,12 +46,43 @@ public class AdminProgramController {
     @PostMapping
     @Transactional
     public ResponseEntity<?> save(@RequestBody SaveRequest req) {
+        Program p = parse(req);
+        if (repository.existsByTitle(p.getTitle())) throw duplicate();
+        repository.save(p);
+        return ResponseEntity.status(201).body(Map.of("id", p.getId()));
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    public Map<String, Long> update(@PathVariable Long id, @RequestBody SaveRequest req) {
+        Program saved = find(id);
+        Program edited = parse(req);   // 형식이 틀리면 기존 내용을 바꾸기 전에 끝난다
+        if (repository.existsByTitleAndIdNot(edited.getTitle(), id)) throw duplicate();
+        saved.copyFrom(edited);
+        return Map.of("id", id);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        Program p = find(id);
+        if (participations.existsByProgramId(id)) {
+            throw new ApiException(409, "IN_USE", "신청 예정이거나 이수한 학생이 있어 삭제할 수 없어요.");
+        }
+        repository.delete(p);
+    }
+
+    private Program find(Long id) {
+        return repository.findById(id).orElseThrow(() -> ApiException.notFound("프로그램을 찾을 수 없어요."));
+    }
+
+    private static ApiException duplicate() { return new ApiException(409, "DUPLICATE", "이미 등록되어 있어요."); }
+
+    private static Program parse(SaveRequest req) {
         ExtractedNotice d = req.draft();
         if (d == null || d.title() == null || d.title().isBlank()) {
-            return error(400, "NO_TITLE", "제목이 필요해요.");
-        }
-        if (repository.existsByTitle(d.title())) {
-            return error(409, "DUPLICATE", "이미 등록되어 있어요.");
+            throw new ApiException(400, "NO_TITLE", "제목이 필요해요.");
         }
         try {
             ScheduleType type = d.scheduleType() == null
@@ -63,7 +100,7 @@ public class AdminProgramController {
                     LocalDateTime start = LocalDateTime.parse(s.startAt());
                     LocalDateTime end = s.endAt() == null ? null : LocalDateTime.parse(s.endAt());
                     if (end != null && end.isBefore(start)) {
-                        return error(400, "BAD_TIME", "종료 시각이 시작보다 빨라요. 시간을 확인해 주세요.");
+                        throw new ApiException(400, "BAD_TIME", "종료 시각이 시작보다 빨라요. 시간을 확인해 주세요.");
                     }
                     p.session(start, end);
                 }
@@ -71,10 +108,9 @@ public class AdminProgramController {
             if (d.targets() != null) {
                 for (ExtractedNotice.TargetIn t : d.targets()) p.target(t.department(), t.grade());
             }
-            repository.save(p);
-            return ResponseEntity.status(201).body(Map.of("id", p.getId()));
+            return p;
         } catch (DateTimeParseException | IllegalArgumentException e) {
-            return error(400, "BAD_FORMAT", "날짜나 일정 유형 형식이 올바르지 않아요.");
+            throw new ApiException(400, "BAD_FORMAT", "날짜나 일정 유형 형식이 올바르지 않아요.");
         }
     }
 }
