@@ -1,5 +1,7 @@
 package com.icppfit.backend.planner;
 
+import com.icppfit.backend.program.ProgramRepository;
+import com.icppfit.backend.program.Tags;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.TextStyle;
@@ -24,6 +26,7 @@ public class PlannerAi {
             순서:
             1. getMyStatus와 searchPrograms를 한 번에 함께 호출한다.
             2. 사용자 문장에서 목표 점수, 제외 요일, 관심 태그, 기한을 정한다. 점수를 말하지 않으면 남은 점수를 쓴다. "이번 달"이면 기한은 이번 달 말일이다. "알바 없는 날"이면 WORK 일정이 있는 요일을 모두 제외 요일로 한다.
+            관심 태그는 다음 등록된 태그 중 뜻이 맞는 것만 표기 그대로 쓴다. 맞는 것이 없으면 태그 대신 keyword로 찾는다: %s
             3. 검색된 모든 ID로 checkEligibility와 buildCombinations를 한 번에 함께 호출한다. buildCombinations는 불가, 확인 필요, 공인출석 필요를 스스로 뺀다.
             4. 각 도구는 한 번만 호출한다. buildCombinations 결과를 받으면 더 호출하지 말고, 도구가 돌려준 결과만 근거로 바로 답한다.
             규칙:
@@ -39,13 +42,18 @@ public class PlannerAi {
             """;
 
     private final ChatClient chatClient;
+    private final ProgramRepository programs;
 
-    public PlannerAi(ChatClient.Builder builder) { this.chatClient = builder.build(); }
+    public PlannerAi(ChatClient.Builder builder, ProgramRepository programs) {
+        this.chatClient = builder.build();
+        this.programs = programs;
+    }
 
     public AiAnswer ask(String message, PlannerTools tools, Long userId) {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
         return Objects.requireNonNull(chatClient.prompt()
-                .system(SYSTEM.formatted(today, today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.KOREAN)))
+                .system(SYSTEM.formatted(today, today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.KOREAN),
+                        String.join(", ", Tags.vocabulary(programs.findTagColumns()).values())))
                 .user(message)
                 // 계산은 도구가 하므로 추론을 줄여 응답 시간을 아낀다
                 .options(GoogleGenAiChatOptions.builder().thinkingLevel(GoogleGenAiThinkingLevel.LOW))

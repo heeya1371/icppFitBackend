@@ -23,7 +23,7 @@ public class AuthConfig implements WebMvcConfigurer {
                 req.setAttribute("userId", auth.authenticate(req.getHeader("Authorization")));
                 return true;
             }
-        }).addPathPatterns("/api/me", "/api/busy-times/**", "/api/participations/**", "/api/recommendations",
+        }).addPathPatterns("/api/me", "/api/busy-times/**", "/api/participations/**", "/api/recommendations/**",
                 "/api/programs/matches", "/api/programs/{id:\\d+}");
 
         registry.addInterceptor(new HandlerInterceptor() {

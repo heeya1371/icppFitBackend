@@ -69,6 +69,13 @@ class StudentFlowTest {
         }
         send(HttpMethod.POST, "/api/recommendations", null, "{\"message\":\"3점\"}").andExpect(status().isUnauthorized());
         send(HttpMethod.POST, "/api/recommendations", me, "{\"message\":\" \"}").andExpect(status().isBadRequest());
+        String tagPath = "/api/recommendations/tags";
+        send(HttpMethod.POST, tagPath, null, "{\"tags\":[\"취업\"]}").andExpect(status().isUnauthorized());
+        send(HttpMethod.POST, tagPath, me, "{\"tags\":[]}").andExpect(status().isBadRequest());
+        send(HttpMethod.POST, tagPath, me, "{\"tags\":[\" \"]}").andExpect(status().isBadRequest());
+        // 표기가 같은 태그라 AI를 부르지 않는다
+        send(HttpMethod.POST, tagPath, me, "{\"tags\":[\"진로\"]}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].matchedTags[0]").value("진로")).andExpect(jsonPath("$.aiFailed").value(false));
         send(HttpMethod.POST, "/api/auth/login", null, "{\"loginId\":\"student1\",\"password\":\"nope\"}").andExpect(status().isUnauthorized());
         send(HttpMethod.PUT, "/api/me", me, """
                 {"nickname":"새이름","department":"컴퓨터공학과","grade":2,"targetScore":4}""").andExpect(status().isOk());
