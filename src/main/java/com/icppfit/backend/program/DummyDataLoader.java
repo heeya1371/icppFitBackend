@@ -126,5 +126,27 @@ public class DummyDataLoader implements CommandLineRunner {
         add(new Program("캡스톤 디자인 전시회 서포터즈", "공학기술교육혁신센터", "공학관 로비", 3,
                 at(10, 18), ScheduleType.UNKNOWN, "공학,봉사", "(가상 공지) 활동 일정은 선발 후 안내")
                 .target(null, null));
+
+        // 21~25. 공인출석 인정, 요일별 낮 시간
+        add(new Program("인권·성평등 교육", "학생상담센터", "본관 대강당", 1,
+                at(2, 18), ScheduleType.FIXED, "인성,교양", "(가상 공지) 전체 학생 대상, 공인출석 인정")
+                .session(on(DayOfWeek.MONDAY, 0, 13), on(DayOfWeek.MONDAY, 0, 15)).target(null, null)
+                .officialAttendance(true));
+        add(new Program("선배와의 진로 멘토링 데이", "대학일자리플러스센터", "학생회관 소극장", 2,
+                at(2, 18), ScheduleType.FIXED, "진로,교류", "(가상 공지) 전체 학생 대상, 공결 처리 가능")
+                .session(on(DayOfWeek.TUESDAY, 0, 10), on(DayOfWeek.TUESDAY, 0, 12)).target(null, null)
+                .officialAttendance(true));
+        add(new Program("해외 인턴십 설명회", "국제교류원", "국제관 1층", 2,
+                at(2, 18), ScheduleType.FIXED, "글로벌,취업", "(가상 공지) 전체 학생 대상, 출석 인정")
+                .session(on(DayOfWeek.WEDNESDAY, 0, 10), on(DayOfWeek.WEDNESDAY, 0, 12)).target(null, null)
+                .officialAttendance(true));
+        add(new Program("AI 윤리 특강", "SW교육센터", "공학관 101호", 2,
+                at(2, 18), ScheduleType.FIXED, "AI,교양", "(가상 공지) 전체 학생 대상, 공인출석 인정")
+                .session(on(DayOfWeek.THURSDAY, 0, 10), on(DayOfWeek.THURSDAY, 0, 12)).target(null, null)
+                .officialAttendance(true));
+        add(new Program("공학 학술제 참관", "공학기술교육혁신센터", "공학관 로비", 2,
+                at(2, 18), ScheduleType.FIXED, "공학,학습", "(가상 공지) 전체 학생 대상, 공인출석 인정")
+                .session(on(DayOfWeek.FRIDAY, 1, 13), on(DayOfWeek.FRIDAY, 1, 15)).target(null, null)
+                .officialAttendance(true));
     }
 }
