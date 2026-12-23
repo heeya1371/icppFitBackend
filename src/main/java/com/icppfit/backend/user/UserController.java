@@ -30,8 +30,7 @@ public class UserController {
             Integer grade,
             @NotNull(message = "목표 점수를 입력해 주세요.")
             @PositiveOrZero(message = "목표 점수는 0 이상이어야 해요.")
-            Integer targetScore,
-            Boolean rankingOptIn) {}
+            Integer targetScore) {}
 
     public record LoginRequest(@NotBlank(message = "아이디를 입력해 주세요.") String loginId,
                                @NotBlank(message = "비밀번호를 입력해 주세요.") String password) {}
@@ -48,15 +47,13 @@ public class UserController {
             Integer grade,
             @NotNull(message = "목표 점수를 입력해 주세요.")
             @PositiveOrZero(message = "목표 점수는 0 이상이어야 해요.")
-            Integer targetScore,
-            @NotNull(message = "랭킹 참여 여부를 선택해 주세요.")
-            Boolean rankingOptIn) {}
+            Integer targetScore) {}
 
     public record ProfileDto(Long id, String loginId, String nickname, Role role, String department,
-                             Integer grade, int targetScore, boolean rankingOptIn) {
+                             Integer grade, int targetScore) {
         static ProfileDto of(User u) {
             return new ProfileDto(u.getId(), u.getLoginId(), u.getNickname(), u.getRole(), u.getDepartment(),
-                    u.getGrade(), u.getTargetScore(), u.isRankingOptIn());
+                    u.getGrade(), u.getTargetScore());
         }
     }
 
@@ -75,8 +72,7 @@ public class UserController {
             throw new ApiException(409, "DUPLICATE", "이미 사용 중인 아이디예요.");
         }
         User user = new User(r.loginId(), auth.hashPassword(r.password()), Role.STUDENT);
-        user.updateProfile(r.nickname(), r.department(), r.grade(), r.targetScore(),
-                Boolean.TRUE.equals(r.rankingOptIn()));
+        user.updateProfile(r.nickname(), r.department(), r.grade(), r.targetScore());
         return ProfileDto.of(users.save(user));
     }
 
@@ -94,7 +90,7 @@ public class UserController {
     @Transactional
     public ProfileDto update(@RequestAttribute Long userId, @Valid @RequestBody ProfileRequest r) {
         User user = users.findById(userId).orElseThrow(ApiException::unauthorized);
-        user.updateProfile(r.nickname(), r.department(), r.grade(), r.targetScore(), r.rankingOptIn());
+        user.updateProfile(r.nickname(), r.department(), r.grade(), r.targetScore());
         return ProfileDto.of(user);
     }
 }

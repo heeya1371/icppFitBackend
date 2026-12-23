@@ -20,8 +20,6 @@ public class User {
     private Integer grade;
     @Column(nullable = false)
     private int targetScore;
-    @Column(nullable = false)
-    private boolean rankingOptIn;
 
     protected User() {}
 
@@ -29,10 +27,9 @@ public class User {
         this.loginId = loginId; this.passwordHash = passwordHash; this.role = role;
     }
 
-    public void updateProfile(String nickname, String department, Integer grade,
-                              int targetScore, boolean rankingOptIn) {
+    public void updateProfile(String nickname, String department, Integer grade, int targetScore) {
         this.nickname = nickname; this.department = department; this.grade = grade;
-        this.targetScore = targetScore; this.rankingOptIn = rankingOptIn;
+        this.targetScore = targetScore;
     }
 
     public Long getId() { return id; }
@@ -43,5 +40,4 @@ public class User {
     public String getDepartment() { return department; }
     public Integer getGrade() { return grade; }
     public int getTargetScore() { return targetScore; }
-    public boolean isRankingOptIn() { return rankingOptIn; }
 }

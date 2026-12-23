@@ -29,7 +29,7 @@ class AdminAuthTest {
 
     private String tokenFor(String loginId, Role role) {
         User user = new User(loginId, auth.hashPassword("test-pass-1"), role);
-        user.updateProfile("테스트", "컴퓨터공학과", 1, 5, false);
+        user.updateProfile("테스트", "컴퓨터공학과", 1, 5);
         users.save(user);
         return auth.login(loginId, "test-pass-1");
     }

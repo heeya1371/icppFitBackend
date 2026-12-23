@@ -71,8 +71,8 @@ class StudentFlowTest {
         send(HttpMethod.POST, "/api/recommendations", me, "{\"message\":\" \"}").andExpect(status().isBadRequest());
         send(HttpMethod.POST, "/api/auth/login", null, "{\"loginId\":\"student1\",\"password\":\"nope\"}").andExpect(status().isUnauthorized());
         send(HttpMethod.PUT, "/api/me", me, """
-                {"nickname":"새이름","department":"컴퓨터공학과","grade":2,"targetScore":4,"rankingOptIn":true}""").andExpect(status().isOk());
-        send(HttpMethod.GET, "/api/me", me, null).andExpect(jsonPath("$.grade").value(2)).andExpect(jsonPath("$.rankingOptIn").value(true));
+                {"nickname":"새이름","department":"컴퓨터공학과","grade":2,"targetScore":4}""").andExpect(status().isOk());
+        send(HttpMethod.GET, "/api/me", me, null).andExpect(jsonPath("$.grade").value(2)).andExpect(jsonPath("$.rankingOptIn").doesNotExist());
 
         // 시간표 -> 판정
         send(HttpMethod.GET, detailA, me, null).andExpect(jsonPath("$.status").value("AVAILABLE"));
