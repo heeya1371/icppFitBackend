@@ -26,7 +26,7 @@ public class UserController {
             @Size(max = 100, message = "학과명을 확인해 주세요.")
             String department,
             @NotNull(message = "학년을 선택해 주세요.")
-            @Min(value = 1, message = "학년을 확인해 주세요.") @Max(value = 6, message = "학년을 확인해 주세요.")
+            @Min(value = 1, message = "학년을 확인해 주세요.") @Max(value = 4, message = "학년을 확인해 주세요.")
             Integer grade,
             @NotNull(message = "목표 점수를 입력해 주세요.")
             @PositiveOrZero(message = "목표 점수는 0 이상이어야 해요.")
@@ -44,7 +44,7 @@ public class UserController {
             @Size(max = 100, message = "학과명을 확인해 주세요.")
             String department,
             @NotNull(message = "학년을 선택해 주세요.")
-            @Min(value = 1, message = "학년을 확인해 주세요.") @Max(value = 6, message = "학년을 확인해 주세요.")
+            @Min(value = 1, message = "학년을 확인해 주세요.") @Max(value = 4, message = "학년을 확인해 주세요.")
             Integer grade,
             @NotNull(message = "목표 점수를 입력해 주세요.")
             @PositiveOrZero(message = "목표 점수는 0 이상이어야 해요.")
