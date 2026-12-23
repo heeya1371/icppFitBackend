@@ -18,7 +18,7 @@ class CombinationServiceTest {
 
     private static ProgramDto p(long id, Integer score, LocalDate day, int from, int to) {
         List<SessionDto> s = day == null ? List.of() : List.of(new SessionDto(day.atTime(from, 0), day.atTime(to, 0)));
-        return new ProgramDto(id, "P" + id, null, null, score, null, ScheduleType.FIXED, "", false, s, List.of());
+        return new ProgramDto(id, "P" + id, null, null, score, null, ScheduleType.FIXED, "", false, s, List.of(), false);
     }
 
     private List<Combination> build(int target, Set<DayOfWeek> days, LocalDate until, ProgramDto... ps) {

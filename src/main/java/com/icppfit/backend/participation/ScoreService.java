@@ -11,10 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ScoreService {
 
-    public record ParticipationDto(Long id, Long programId, String title, Integer score, ParticipationStatus status) {
+    public record ParticipationDto(Long id, Long programId, String title, Integer score, ParticipationStatus status,
+                                   boolean example) {
         static ParticipationDto of(Participation p) {
             Program g = p.getProgram();
-            return new ParticipationDto(p.getId(), g.getId(), g.getTitle(), g.getScore(), p.getStatus());
+            return new ParticipationDto(p.getId(), g.getId(), g.getTitle(), g.getScore(), p.getStatus(), g.isExample());
         }
     }
     /** 점수는 학교 기록이 아니라 본인 기록 기준이다. */

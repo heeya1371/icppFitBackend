@@ -66,6 +66,9 @@ public class Program {
         return this;
     }
 
+    /** 시연용 가상 프로그램인지. DummyDataLoader가 원문 앞에 표시를 남긴다. */
+    public boolean isExample() { return sourceText != null && sourceText.startsWith("(가상 공지)"); }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getOrganizer() { return organizer; }

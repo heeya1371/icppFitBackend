@@ -30,7 +30,7 @@ class PlannerServiceTest {
 
     private static MatchDto match(long id, int score, Status status, int deadlineDay, ReasonCode... codes) {
         return new MatchDto(new ProgramDto(id, "P" + id, null, null, score, LocalDateTime.of(2030, 1, deadlineDay, 0, 0),
-                ScheduleType.ALWAYS, "", false, List.of(), List.of()), status,
+                ScheduleType.ALWAYS, "", false, List.of(), List.of(), false), status,
                 Arrays.stream(codes).map(c -> new Reason(c, "사유")).toList(), null, null);
     }
 

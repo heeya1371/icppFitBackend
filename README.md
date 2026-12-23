@@ -80,7 +80,9 @@ UPDATE `user` SET role = 'ADMIN' WHERE login_id = '아이디';
 | `POST /api/recommendations/tags` | 로그인 | 관심 태그 추천 |
 | `GET, POST /api/participations` · `PATCH, DELETE /api/participations/{id}` | 로그인 | 신청 예정, 이수 처리, 취소 |
 | `POST /api/admin/programs/extract` | 관리자 | 공지 분석(저장하지 않음) |
-| `POST /api/admin/programs` · `PUT, DELETE /api/admin/programs/{id}` | 관리자 | 공지 등록, 수정, 삭제 |
+| `POST /api/admin/programs` · `PUT, DELETE /api/admin/programs/{id}` | 관리자 | 공지 등록, 수정, 삭제 (새 점수는 5~20점) |
+| `GET /api/admin/programs/{id}/participations` | 관리자 | 프로그램별 학생 활동 |
+| `PATCH /api/admin/participations/{id}` | 관리자 | 학생 활동 상태 변경 |
 
 ## 테스트
 

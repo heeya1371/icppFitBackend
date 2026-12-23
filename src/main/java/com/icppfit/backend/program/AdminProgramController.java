@@ -5,6 +5,7 @@ import com.icppfit.backend.participation.ParticipationRepository;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/admin/programs")
 public class AdminProgramController {
+
+    private static final int MIN_SCORE = 5, MAX_SCORE = 20;
 
     public record SaveRequest(ExtractedNotice draft, String sourceText) {}
 
@@ -47,6 +50,7 @@ public class AdminProgramController {
     @Transactional
     public ResponseEntity<?> save(@RequestBody SaveRequest req) {
         Program p = parse(req);
+        checkScore(p.getScore());
         if (repository.existsByTitle(p.getTitle())) throw duplicate();
         repository.save(p);
         return ResponseEntity.status(201).body(Map.of("id", p.getId()));
@@ -57,6 +61,8 @@ public class AdminProgramController {
     public Map<String, Long> update(@PathVariable Long id, @RequestBody SaveRequest req) {
         Program saved = find(id);
         Program edited = parse(req);   // 형식이 틀리면 기존 내용을 바꾸기 전에 끝난다
+        // 범위를 정하기 전에 등록한 점수는 그대로 두면 다른 항목을 고칠 수 있다
+        if (!Objects.equals(saved.getScore(), edited.getScore())) checkScore(edited.getScore());
         if (repository.existsByTitleAndIdNot(edited.getTitle(), id)) throw duplicate();
         saved.copyFrom(edited);
         return Map.of("id", id);
@@ -75,6 +81,13 @@ public class AdminProgramController {
 
     private Program find(Long id) {
         return repository.findById(id).orElseThrow(() -> ApiException.notFound("프로그램을 찾을 수 없어요."));
+    }
+
+    /** null은 점수 미정이다. */
+    private static void checkScore(Integer score) {
+        if (score != null && (score < MIN_SCORE || score > MAX_SCORE)) {
+            throw new ApiException(400, "BAD_SCORE", "점수는 %d~%d점으로 입력해 주세요.".formatted(MIN_SCORE, MAX_SCORE));
+        }
     }
 
     private static ApiException duplicate() { return new ApiException(409, "DUPLICATE", "이미 등록되어 있어요."); }

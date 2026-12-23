@@ -24,7 +24,7 @@ class TagRecommendServiceTest {
 
     private static MatchDto match(long id, String tags, Status status, int day, Long participationId) {
         return new MatchDto(new ProgramDto(id, "P" + id, null, null, 1, LocalDateTime.of(2030, 1, day, 0, 0),
-                ScheduleType.ALWAYS, tags, false, List.of(), List.of()), status, List.of(),
+                ScheduleType.ALWAYS, tags, false, List.of(), List.of(), false), status, List.of(),
                 participationId, participationId == null ? null : ParticipationStatus.PLANNED);
     }
 
