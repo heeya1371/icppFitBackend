@@ -28,8 +28,9 @@ public class DummyDataLoader implements CommandLineRunner {
 
         // 2. 학과 제한
         repository.save(new Program("AI 코딩 입문 특강", "컴퓨터공학과", "공학관 301호", 3,
-                at(4, 18), ScheduleType.FIXED, "취업,AI,코딩", "(가상 공지) 컴퓨터공학과 학생 대상")
-                .session(at(6, 14), at(6, 17)).target("컴퓨터공학과", null));
+                at(4, 18), ScheduleType.FIXED, "취업,AI,코딩", "(가상 공지) 컴퓨터공학과 학생 대상, 공인출석 인정")
+                .session(at(6, 14), at(6, 17)).target("컴퓨터공학과", null)
+                .officialAttendance(true));
 
         // 3. 학년 제한
         repository.save(new Program("1학년 실전 스피치 역량강화", "대학일자리플러스센터", "본관 2층 세미나실", 2,

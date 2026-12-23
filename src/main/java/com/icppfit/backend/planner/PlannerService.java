@@ -130,7 +130,8 @@ public class PlannerService {
         Map<ReasonCode, Long> counts = new EnumMap<>(ReasonCode.class);
         all.stream().filter(m -> m.participationId() == null && m.status() == Status.UNAVAILABLE)
                 .forEach(m -> m.reasons().stream().map(r -> r.code()).distinct()
-                        .filter(c -> c != ReasonCode.TARGET_UNKNOWN && c != ReasonCode.SCHEDULE_UNKNOWN)
+                        .filter(c -> c != ReasonCode.TARGET_UNKNOWN && c != ReasonCode.SCHEDULE_UNKNOWN
+                                && c != ReasonCode.OFFICIAL_ATTENDANCE)
                         .forEach(code -> counts.merge(code, 1L, Long::sum)));
         return counts;
     }

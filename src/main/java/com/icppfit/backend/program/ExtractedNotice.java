@@ -9,6 +9,7 @@ public record ExtractedNotice(
         Integer score,
         String applyDeadline,
         String scheduleType,
+        Boolean officialAttendance,
         List<SessionIn> sessions,
         List<TargetIn> targets,
         List<String> tags,

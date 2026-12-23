@@ -56,7 +56,7 @@ public class MatchService {
         User user = users.findById(userId).orElseThrow(ApiException::unauthorized);
         List<BusyBlock> busy = busyTimes.findByUserId(userId).stream()
                 .map(b -> new BusyBlock(b.getDayOfWeek(), b.getStartTime(), b.getEndTime(),
-                        b.getValidFrom(), b.getValidTo(), b.getTitle())).toList();
+                        b.getValidFrom(), b.getValidTo(), b.getTitle(), b.getType())).toList();
         List<Participation> mine = participations.findByUserId(userId);
         List<Program> planned = mine.stream().filter(m -> m.getStatus() == ParticipationStatus.PLANNED)
                 .map(Participation::getProgram).toList();

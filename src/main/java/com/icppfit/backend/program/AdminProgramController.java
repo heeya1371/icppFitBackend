@@ -54,7 +54,8 @@ public class AdminProgramController {
             String tags = d.tags() == null ? "" : String.join(",", d.tags());
 
             Program p = new Program(d.title(), d.organizer(), d.place(), d.score(),
-                    deadline, type, tags, req.sourceText());
+                    deadline, type, tags, req.sourceText())
+                    .officialAttendance(Boolean.TRUE.equals(d.officialAttendance()));
 
             if (d.sessions() != null) {
                 for (ExtractedNotice.SessionIn s : d.sessions()) {

@@ -82,7 +82,7 @@ public class PlannerTools {
         return found;
     }
 
-    @Tool(description = "프로그램별 참여 가능 여부를 판정한다. AVAILABLE 가능, CHECK 확인 필요, UNAVAILABLE 불가.")
+    @Tool(description = "프로그램별 참여 가능 여부를 판정한다. AVAILABLE 가능, OFFICIAL_ATTENDANCE 수업과 겹치지만 공인출석으로 가능, CHECK 확인 필요, UNAVAILABLE 불가.")
     public List<Eligibility> checkEligibility(@ToolParam(description = "프로그램 ID 목록") List<Long> programIds,
                                               ToolContext context) {
         List<Eligibility> judged = open(context).stream().filter(m -> programIds.contains(m.program().id()))
@@ -93,7 +93,7 @@ public class PlannerTools {
         return judged;
     }
 
-    @Tool(description = "목표 점수를 채우는 겹치지 않는 조합을 최대 3개 계산한다. 불가·확인 필요 프로그램은 알아서 뺀다. 조합이 없으면 shortage가 모자란 점수다.")
+    @Tool(description = "목표 점수를 채우는 겹치지 않는 조합을 최대 3개 계산한다. 불가·확인 필요·공인출석 필요 프로그램은 알아서 뺀다. 조합이 없으면 shortage가 모자란 점수다.")
     public CombinationResult buildCombinations(
             @ToolParam(description = "검색된 프로그램 ID 목록") List<Long> programIds,
             @ToolParam(description = "목표 점수") int targetScore,

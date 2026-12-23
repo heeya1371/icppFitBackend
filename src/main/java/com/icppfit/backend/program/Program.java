@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 public class Program {
@@ -17,6 +18,10 @@ public class Program {
     @Enumerated(EnumType.STRING)
     private ScheduleType scheduleType;
     private String tags;
+    /** 공인출석 인정 여부. 공지에 없으면 false. */
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private boolean officialAttendance;
     @Column(columnDefinition = "TEXT")
     private String sourceText;
 
@@ -44,6 +49,11 @@ public class Program {
         return this;
     }
 
+    public Program officialAttendance(boolean officialAttendance) {
+        this.officialAttendance = officialAttendance;
+        return this;
+    }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getOrganizer() { return organizer; }
@@ -52,6 +62,7 @@ public class Program {
     public LocalDateTime getApplyDeadline() { return applyDeadline; }
     public ScheduleType getScheduleType() { return scheduleType; }
     public String getTags() { return tags; }
+    public boolean isOfficialAttendance() { return officialAttendance; }
     public List<ProgramSession> getSessions() { return sessions; }
     public List<ProgramTarget> getTargets() { return targets; }
 }

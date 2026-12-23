@@ -2,10 +2,10 @@
   "department": "컴퓨터공학과",
   "grade": 2,
   "busy": [
-    {"dayOfWeek":"MONDAY","startTime":"14:00","endTime":"17:00","title":"자료구조"},
-    {"dayOfWeek":"TUESDAY","startTime":"14:00","endTime":"17:00","title":"자료구조"},
-    {"dayOfWeek":"WEDNESDAY","startTime":"14:00","endTime":"17:00","title":"자료구조"},
-    {"dayOfWeek":"THURSDAY","startTime":"14:00","endTime":"17:00","title":"자료구조"},
-    {"dayOfWeek":"FRIDAY","startTime":"14:00","endTime":"17:00","title":"자료구조"}
+    {"dayOfWeek":"MONDAY","startTime":"14:00","endTime":"17:00","title":"자료구조","type":"CLASS"},
+    {"dayOfWeek":"TUESDAY","startTime":"14:00","endTime":"17:00","title":"자료구조","type":"CLASS"},
+    {"dayOfWeek":"WEDNESDAY","startTime":"14:00","endTime":"17:00","title":"자료구조","type":"CLASS"},
+    {"dayOfWeek":"THURSDAY","startTime":"14:00","endTime":"17:00","title":"자료구조","type":"CLASS"},
+    {"dayOfWeek":"FRIDAY","startTime":"14:00","endTime":"17:00","title":"자료구조","type":"CLASS"}
   ]
 }

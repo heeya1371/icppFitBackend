@@ -13,11 +13,12 @@ public class ProgramController {
     public record TargetDto(String department, Integer grade) {}
     public record ProgramDto(Long id, String title, String organizer, String place, Integer score,
                              LocalDateTime applyDeadline, ScheduleType scheduleType, String tags,
+                             boolean officialAttendance,
                              List<SessionDto> sessions, List<TargetDto> targets) {
         static ProgramDto of(Program p) {
             return new ProgramDto(
                 p.getId(), p.getTitle(), p.getOrganizer(), p.getPlace(), p.getScore(),
-                p.getApplyDeadline(), p.getScheduleType(), p.getTags(),
+                p.getApplyDeadline(), p.getScheduleType(), p.getTags(), p.isOfficialAttendance(),
                 p.getSessions().stream().map(s -> new SessionDto(s.getStartAt(), s.getEndAt())).toList(),
                 p.getTargets().stream().map(t -> new TargetDto(t.getDepartment(), t.getGrade())).toList()
         );

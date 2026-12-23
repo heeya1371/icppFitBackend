@@ -3,6 +3,7 @@ package com.icppfit.backend.program;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.icppfit.backend.program.EligibilityService.*;
+import com.icppfit.backend.timetable.BusyType;
 import java.time.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,11 @@ class EligibilityServiceTest {
     }
 
     private static BusyBlock busy(int from, int to, LocalDate validFrom, LocalDate validTo) {
-        return new BusyBlock(DayOfWeek.MONDAY, LocalTime.of(from, 0), LocalTime.of(to, 0), validFrom, validTo, "수업");
+        return busy(from, to, validFrom, validTo, BusyType.CLASS);
+    }
+
+    private static BusyBlock busy(int from, int to, LocalDate validFrom, LocalDate validTo, BusyType type) {
+        return new BusyBlock(DayOfWeek.MONDAY, LocalTime.of(from, 0), LocalTime.of(to, 0), validFrom, validTo, "수업", type);
     }
 
     private void check(Status status, List<ReasonCode> codes, Program p, List<BusyBlock> busy, List<Program> planned) {
@@ -50,6 +55,22 @@ class EligibilityServiceTest {
         Program p = fixed(14, 16);
         check(Status.UNAVAILABLE, List.of(ReasonCode.PLANNED_CONFLICT), p, List.of(), List.of(fixed(15, 17)));
         check(Status.AVAILABLE, List.of(), p, List.of(), List.of(p, fixed(16, 18)));
+    }
+
+    @Test
+    void officialAttendanceExcusesOnlyClasses() {
+        BusyBlock lecture = busy(15, 17, null, null), work = busy(14, 15, null, null, BusyType.WORK);
+        Program p = fixed(14, 16).officialAttendance(true);
+        check(Status.OFFICIAL_ATTENDANCE, List.of(ReasonCode.OFFICIAL_ATTENDANCE), p, List.of(lecture), List.of());
+        check(Status.AVAILABLE, List.of(), p, List.of(), List.of());
+        // 알바나 종류를 모르는 일정은 공인출석으로 해결되지 않는다. 순서와 무관해야 한다
+        check(Status.UNAVAILABLE, List.of(ReasonCode.TIME_CONFLICT), p, List.of(lecture, work), List.of());
+        check(Status.UNAVAILABLE, List.of(ReasonCode.TIME_CONFLICT), p, List.of(work, lecture), List.of());
+        check(Status.UNAVAILABLE, List.of(ReasonCode.TIME_CONFLICT), p, List.of(busy(15, 17, null, null, null)), List.of());
+        check(Status.UNAVAILABLE, List.of(ReasonCode.PLANNED_CONFLICT, ReasonCode.OFFICIAL_ATTENDANCE), p,
+                List.of(lecture), List.of(fixed(15, 17)));
+        Program noTarget = program(ScheduleType.FIXED).session(MONDAY.atTime(14, 0), MONDAY.atTime(16, 0)).officialAttendance(true);
+        check(Status.CHECK, List.of(ReasonCode.TARGET_UNKNOWN, ReasonCode.OFFICIAL_ATTENDANCE), noTarget, List.of(lecture), List.of());
     }
 
     @Test
