@@ -114,6 +114,18 @@ class StudentFlowTest {
                 .andExpect(jsonPath("$.completedScore").value(2)).andExpect(jsonPath("$.plannedScore").value(0))
                 .andExpect(jsonPath("$.remainingScore").value(2)).andExpect(jsonPath("$.items", hasSize(1)));
 
+        // 신청 예정 취소: 본인의 신청 예정만 뺄 수 있고, 빼면 겹침 판정도 풀린다
+        send(HttpMethod.DELETE, mine, me, null).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOT_PLANNED"));
+        send(HttpMethod.PATCH, mine, me, "{\"status\":\"PLANNED\"}").andExpect(status().isOk());
+        send(HttpMethod.DELETE, mine, null, null).andExpect(status().isUnauthorized());
+        send(HttpMethod.DELETE, mine, other, null).andExpect(status().isForbidden());
+        send(HttpMethod.GET, detailB, me, null).andExpect(jsonPath("$.status").value("UNAVAILABLE"));
+        send(HttpMethod.DELETE, mine, me, null).andExpect(status().isNoContent());
+        send(HttpMethod.DELETE, mine, me, null).andExpect(status().isNotFound());
+        send(HttpMethod.GET, detailB, me, null).andExpect(jsonPath("$.status").value("AVAILABLE"));
+        send(HttpMethod.GET, "/api/participations", me, null).andExpect(jsonPath("$.items", hasSize(0)));
+        send(HttpMethod.POST, "/api/participations", me, add).andExpect(status().isCreated());
+
         send(HttpMethod.GET, "/api/programs/matches", me, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize((int) programs.count())));
         send(HttpMethod.GET, "/api/programs/999999", me, null).andExpect(status().isNotFound());

@@ -50,10 +50,27 @@ public class ParticipationController {
     @Transactional
     public ParticipationDto changeStatus(@RequestAttribute Long userId, @PathVariable Long id,
                                          @Valid @RequestBody StatusRequest r) {
+        Participation p = findOwn(userId, id);
+        p.changeStatus(r.status());
+        return ParticipationDto.of(p);
+    }
+
+    /** 신청 예정 취소. 이수 기록은 실수로 지워지지 않도록 신청 예정으로 되돌린 뒤에만 뺄 수 있다. */
+    @DeleteMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@RequestAttribute Long userId, @PathVariable Long id) {
+        Participation p = findOwn(userId, id);
+        if (p.getStatus() != ParticipationStatus.PLANNED) {
+            throw new ApiException(409, "NOT_PLANNED", "이수 완료한 기록은 신청 예정으로 되돌린 뒤 뺄 수 있어요.");
+        }
+        participations.delete(p);
+    }
+
+    private Participation findOwn(Long userId, Long id) {
         Participation p = participations.findById(id)
                 .orElseThrow(() -> ApiException.notFound("신청 기록을 찾을 수 없어요."));
         if (!p.getUserId().equals(userId)) throw ApiException.forbidden();
-        p.changeStatus(r.status());
-        return ParticipationDto.of(p);
+        return p;
     }
 }
